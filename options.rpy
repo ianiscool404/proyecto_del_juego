@@ -28,21 +28,135 @@
 
 define config.main_menu_music = "audio/menuost.mp3"
 
+# ---------------------------------------------------------------------
+# TRANSFORMS: posiciones
+# ---------------------------------------------------------------------
+transform p_izq:
+    xalign 0.20 yalign 1.0
+transform p_cen:
+    xalign 0.50 yalign 1.0
+transform p_der:
+    xalign 0.80 yalign 1.0
+transform p_izq2:
+    xalign 0.08 yalign 1.0
+transform p_der2:
+    xalign 0.92 yalign 1.0
+
+# ---------------------------------------------------------------------
+# TRANSFORMS: entradas y salidas (se combinan con una posición)
+# ---------------------------------------------------------------------
+transform entra_fade:
+    alpha 0.0
+    easein 0.5 alpha 1.0
+
+transform entra_izq:
+    xoffset -700 alpha 0.0
+    parallel:
+        easeout 0.5 xoffset 0
+    parallel:
+        linear 0.3 alpha 1.0
+
+transform entra_der:
+    xoffset 700 alpha 0.0
+    parallel:
+        easeout 0.5 xoffset 0
+    parallel:
+        linear 0.3 alpha 1.0
+
+transform sale_izq:
+    easein 0.45 xoffset -800 alpha 0.0
+
+transform sale_der:
+    easein 0.45 xoffset 800 alpha 0.0
+
+# ---------------------------------------------------------------------
+# TRANSFORMS: vida / emociones (solo tocan offset/zoom, no la posición)
+# ---------------------------------------------------------------------
+# Respiración suave continua
+transform respirar:
+    yoffset 0
+    block:
+        easein_quad 2.0 yoffset -5
+        easeout_quad 2.0 yoffset 0
+        repeat
+
+# Temblor corto (ira, nervios, susto)
+transform temblar:
+    xoffset 0
+    block:
+        linear 0.04 xoffset -7
+        linear 0.04 xoffset 7
+        repeat 7
+    linear 0.04 xoffset 0
+
+# Temblor suave y largo (ira contenida, llanto)
+transform temblar_suave:
+    xoffset 0
+    block:
+        linear 0.06 xoffset -3
+        linear 0.06 xoffset 3
+        repeat 6
+    linear 0.06 xoffset 0
+
+# Saltito de sorpresa
+transform salto:
+    yoffset 0
+    easeout 0.12 yoffset -28
+    easein 0.12 yoffset 0
+    easeout 0.07 yoffset -8
+    easein 0.07 yoffset 0
+
+# Encogerse (humillación / vergüenza)
+transform encogida:
+    easein 0.4 zoom 0.96
+
+# Volver al tamaño normal
+transform normalizar:
+    easein 0.3 zoom 1.0
+
+# Acercarse con énfasis (gritos, amenaza)
+transform acercar:
+    easein 0.25 zoom 1.06
+    pause 0.3
+    easeout 0.3 zoom 1.0
+
+# Asentir
+transform asentir:
+    easein 0.15 yoffset 8
+    easeout 0.15 yoffset 0
+    easein 0.15 yoffset 8
+    easeout 0.15 yoffset 0
+
+# Negar con la cabeza
+transform negar:
+    easein 0.1 xoffset -12
+    easein 0.15 xoffset 12
+    easein 0.15 xoffset -12
+    easeout 0.1 xoffset 0
+
+# Desplome (Micaela cae al suelo)
+transform desplome:
+    easein 0.6 yoffset 160 rotate -8
+    pause 0.1
+
+# Pulso del celular que vibra (para insertos)
+transform vibrar_pantalla:
+    xoffset 0
+    block:
+        linear 0.03 xoffset -4
+        linear 0.03 xoffset 4
+        repeat 20
+    linear 0.03 xoffset 0
+
 transform far_right_pos:
     xalign 0.75 yalign 1.0
 
 define config.name = _("Lo que nunca se dijo")
 
-transform temblar_vertical:
-    linear 0.05 yoffset -15
-    linear 0.05 yoffset 15
-    repeat 4
-    linear 0.05 yoffset 0
-
-transform temblar:
-    linear 0.05 xoffset -8
-    linear 0.05 xoffset 8
-    repeat 6
+transform agarrar:
+    linear 0.05 xoffset -12
+    linear 0.05 xoffset 12
+    repeat 1
     linear 0.05 xoffset 0
 
 transform slot1:

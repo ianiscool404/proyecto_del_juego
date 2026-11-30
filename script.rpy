@@ -1,93 +1,84 @@
-﻿#PERSONAJES
-define Mi = Character("Micaela", color="#c8a2c8")
-define Pe = Character("Micaela (Pensamiento)", color="#c8a2c8", what_italic=True)
-define Ma = Character("Marta", color="#d9a066")
-define Ag = Character("Agustín", color="#7fb3d5")
-define Em = Character("Ema", color="#f5b7b1")
-define So = Character("Sol", color="#a9dfbf")
-define Mat = Character("Mateo", color="#f9e79f")
-define C1 = Character("Compañera 1", color="#a9dfbf")
-define C2 = Character("Compañera 2", color="#a9dfbf")
-define En = Character("Enfermera", color="#47252e")
-define Un = Character ("???")
+﻿# =====================================================================
+#  LO QUE NUNCA SE DIJO  -  Equipo Kintsuko
+#  Basado en Blancanieves  |  Ren'Py 8.x
+# =====================================================================
+#  Convención de archivos (si no existen, se usan placeholders):
+#    images/bg_<nombre>.png            ej: images/bg_cuarto.png
+#    images/<personaje>_<estado>.png   ej: images/mica_cansada.png
+#  Estados disponibles abajo en SPRITES.
+# =====================================================================
 
-init python:
-    import abc
-
-    class EstadoMicaela(object):
-        """Guarda el estado interno de Micaela.
-
-        Los atributos son privados: solo se modifican mediante metodos.
-        """
-
-        def __init__(self):
-            self.__confianza_agustin = 0   # sube si acepta la ayuda de Agustin
-            self.__energia = 10            # baja si rechaza la ayuda
-
-        def aceptar_cuaderno(self):
-            """Micaela acepta el cuaderno: gana confianza en Agustin."""
-            self.__confianza_agustin += 1
-
-        def pasar_de_largo(self):
-            """Micaela rechaza la ayuda: pierde energia."""
-            self.__energia -= 1
-
-        def confianza(self):
-            """Devuelve la confianza actual en Agustin."""
-            return self.__confianza_agustin
-
-        def energia(self):
-            """Devuelve la energia actual de Micaela."""
-            return self.__energia
-
-
-    class Publicacion(abc.ABC):
-        """Clase abstracta: cualquier publicacion de redes sociales.
-
-        No se instancia directamente. Cada hija implementa texto().
-        """
-
-        def __init__(self, texto_post):
-            self.__texto_post = texto_post
-
-        def get_texto_post(self):
-            """Devuelve el contenido original de la publicacion."""
-            return self.__texto_post
-
-        @abc.abstractmethod
-        def texto(self):
-            """Devuelve el texto tal como se muestra en pantalla."""
-            pass
-
-
-    class PublicacionFoto(Publicacion):
-        """Publicacion con foto de Micaela."""
-
-        def texto(self):
-            return "Nuevo post: \"" + self.get_texto_post() + "\""
-
-
-    class PublicacionViral(Publicacion):
-        """Publicacion que circula por todas las redes."""
-
-        def texto(self):
-            return "Viral (" + str(len(self.get_texto_post())) + " caracteres): " + self.get_texto_post()
-
-# Saves
-default estado = EstadoMicaela()
-default post = None
+# ---------------------------------------------------------------------
+# PERSONAJES
+# ---------------------------------------------------------------------
+define mica   = Character("Micaela", color="#9ec5ff")
+define marta  = Character("Marta", color="#d9a066")
+define agus   = Character("Agustín", color="#8fd694")
+define ema    = Character("Ema", color="#f2b8d0")
+define sol    = Character("Sol", color="#ffd36b")
+define mateo  = Character("Mateo", color="#c4a1ff")
+define comp1  = Character("Compañera 1", color="#e6a0a0")
+define enfer  = Character("Enfermera", color="#d0d0d0")
+define unk    = Character("???")
 
 # Canal extra para los sonidos
 init python:
     renpy.music.register_channel("canal1", mixer="sfx")
     renpy.music.register_channel("canal2", mixer="sfx")
 
-# El juego comienza acá
+# ---------------------------------------------------------------------
+# TRANSICIONES
+# ---------------------------------------------------------------------
+define fade_lento = Fade(0.6, 0.4, 0.6)
+define fade_corto = Fade(0.3, 0.1, 0.3)
+define disolver   = Dissolve(0.4)
+define flash      = Fade(0.05, 0.0, 0.35, color="#ffffff")
 
+# ---------------------------------------------------------------------
+# CARGA DE IMÁGENES (con placeholder si falta el archivo)
+# ---------------------------------------------------------------------
+init -2 python:
+    def spr(path, rol="girl"):
+        if renpy.loadable(path):
+            return path
+        return Placeholder(rol, text=path)
+
+    def bg(path, color="#222222"):
+        if renpy.loadable(path):
+            return path
+        return Solid(color)
+
+# Fondos
+image bg cuarto    = bg("images/cuarto_micaela.jpeg")
+image bg cocina    = bg("images/cocina.jpeg")
+image bg cocina2   = bg("images/cocina2.jpeg")
+image bg entrada   = bg("images/entrada_colegio.jpeg")
+image bg entrada2   = bg("images/entrada_colegio2.jpeg")
+image bg pasillo   = bg("images/pasillo.jpeg")
+image bg aula      = bg("images/aula.jpeg")
+image bg aula2     = bg("images/aula2.jpeg")
+image bg aula2a    = bg("images/aula2a.jpeg")
+image bg arte      = bg("images/salon_arte.jpeg")
+image bg patio     = bg("images/patio.jpeg")
+image bg bano      = bg("images/bano.jpeg")
+image bg hospital  = bg("images/hospital.jpeg")
+
+# ---------------------------------------------------------------------
+# VARIABLES DE ELECCIÓN
+# ---------------------------------------------------------------------
+default acepto_cuaderno = False
+default se_quedo_con_grupo = False
+
+# =====================================================================
+#  INICIO
+# =====================================================================
 label start:
 
+    play music dark_piano fadein 1.0
     scene black
-    play music dark_piano
+    show text "{size=34}Aviso de contenido{/size}\n\n{size=26}Este juego trata temas de acoso escolar, ciberacoso\ny autolesión.\nSi sos menor de 18 años, no es recomendable que jugués a este juego.{/size}" at truecenter with dissolve
+    $ renpy.pause(3.5, hard=False)
+    hide text with dissolve
 
     show text "{size=60}{b}LO QUE NUNCA SE DIJO{/b}{/size}" with dissolve
     pause 3.0
@@ -101,702 +92,648 @@ label start:
 
 label acto1_escena1:
 
-    scene cuarto_micaela
-    play music whatwentwe volume 2.5
+    # =================================================================
+    #  ACTO I
+    # =================================================================
+    # ---- ESCENA 1: Cuarto de Micaela ----
+    scene bg cuarto with fade_lento
+    play music whatwentwe volume 4
     play canal1 alarm_clock loop
     play canal2 phone_vibration loop
 
-    show micaela_cansadaf at left with dissolve
+    show micaela_cansada_m at slot2, entra_fade, respirar
+    mica "..."
+    play sound sfootsteps
+    show micaela_cansada_m at p_cen, respirar with move
+    play sound equip_item volume 2
 
-    play sound notification_sound
-
-    Mi "..."
-
-    show micaela_cansadaf at center with move
-
-    play sound item_equip volume 2
-
-    hide micaela_cansadaf
-
-    show publicacion_micaela at center with dissolve
-    pause 2
-
-    show insultos_pantalla at center with dissolve
-    Mi "Otra vez no."
-
+    # ---- 2: INSERTO celular ----
+    hide micaela_cansada_m with disolver
+    window hide
+    show publicacion_micaela at center
+    with disolver
+    $ renpy.pause(2.5, hard=True)
     hide publicacion_micaela
-    hide insultos_pantalla with dissolve
-
-    play sound notification_sound
-
-    show micaela_cansadaf at center with dissolve
+    show insultos_pantalla at center
+    $ renpy.pause(2.5, hard=True)
+    hide insultos_pantalla
+    window show
+    show micaela_cansada_m
+    pause 0.5
+    hide micaela_cansada_m
+    show micaela_tprofundam at p_cen, respirar, temblar_suave
+    mica "Otra vez no."
 
     menu:
         "Silenciar el teléfono y bajar a la cocina":
-            jump acto1_escena2
-
+            jump escena3
         "Volver a cubrirse con la sábana":
-            jump acto1_escena1b
+            jump final1
 
-label acto1_escena1b:
-
-    hide micaela_cansadaf
-    show micaela_devastadaf at center
-    show micaela_devastadaf at slot2 with move
-
+# ---------------------------------------------------------------------
+# FINAL 1  (opción: volver a cubrirse con la sábana)
+# ---------------------------------------------------------------------
+label final1:
+    hide micaela_devastada_m
+    show micaela_devastada at p_cen, respirar, temblar_suave
     stop music fadeout 2
+
+    play canal2 notification_sound
+
+    mica "..."
+    play sound sfootsteps
+    show micaela_devastada at slot2 with move
     play sound sheet_rustle volume 10
 
-    pause 3.5
-    hide micaela_devastadaf
-
-    scene mica_pfet
-
-    stop canal1 fadeout 5
-    pause 4
-
-    scene black with Dissolve(2.0)
-    play canal2 notification_sound
-    pause 2.5
-    stop canal1
-    play canal2 notification_sound volume 3
-
-    Mi "..."
-
+    # ---- 2B: INSERTO posición fetal ----
+    scene mica_pfet with fade_corto
+    window hide
+    $ renpy.pause(1.5, hard=True)
+    scene black with fade_lento
     play canal1 sobbing
-
-    stop canal2
-    play canal2 notification_sound volume 5
-
+    $ renpy.pause (5, hard=True)
     centered "{b}FINAL 1 DE 3: FUERA DE LÍNEA{/b}"
 
+    stop canal1
+    stop canal2
     jump creditos
 
-label acto1_escena2:
-
+label escena3:
+    stop canal1
+    stop canal2
+    scene black with fade_corto
     play sound pasos
-
-    scene cocina with fade
+    # ---- ESCENA 3: Cocina ----
     play music musica_tension
-    play canal2 radio_tuning
-    play canal1 water_drop
+    play canal1 radio_tuning
+    play canal2 water_drop
 
-    show marta_ira at slot1 with dissolve
-    show micaela_cansada2 at right with dissolve
+    scene bg cocina with fade_corto
+    show marta_resentidam at slot1, respirar with disolver
+    show micaela_cansada2 at right, entra_der, respirar
     pause 1
-    show micaela_cansada2 at slot3 with move
+    play sound sfootsteps
+    show micaela_cansada2 at slot3, respirar with move
     hide micaela_cansada2
-    show micaela_cansada2f at slot3
+    show micaela_cansada2m at slot3, respirar
 
-    play sound item_equip
-    show micaela_cansada2f at slot3, temblar
+    play sound equip_item
+    show micaela_cansada2m at slot3, respirar ,agarrar
     show mano_billete at truecenter with dissolve
     pause 0.5
     hide mano_billete with dissolve
 
-    play sound item_equip
-    show micaela_cansada2f at slot3, temblar
-    show mano_manzana at truecenter with dissolve
-    pause 0.5
-    hide mano_manzana with dissolve
-
     play sound phone_notification
-
     pause 2
 
-    Ma "Y dale con el celular."
-    Ma "¿No podés dejar esa porquería por al menos un día? ¡Hacé algo útil por una vez en tu vida y salí a buscar laburo!"
+    hide marta_resentidam
+    show marta_iram at slot1, acercar, respirar
+    hide micaela_cansada2m
+    show micaela_humilladam at slot3, respirar
+    marta "Y dale con el celular."
+    marta "¿No podés dejar esa porquería por al menos un día? ¡Hacé algo útil por una vez en tu vida y salí a buscar laburo!"
+    hide micaela_humilladam
+    show micaela_iram at slot3, respirar, temblar_suave
+    play sound equip_item
+    show micaela_iram at slot3, respirar, agarrar
+    with vpunch
 
-    hide micaela_cansada2f
-    show micaela_iraf at slot3
-
-    show manzana_machucada at truecenter with dissolve
-
-    pause 1
-    hide mano_manzana
-
+    # ---- 4: INSERTO manzana ----
+    window hide
     play sound manzana_aplastandose
-    with hpunch
+    scene ins_manzana with fade_corto
+    $ renpy.pause(2.5, hard=True)
+    scene bg cocina2 with fade_corto
+    window show
+    show marta_iram at slot1, respirar, acercar
+    show micaela_iram at slot3, respirar
 
-    pause 3
-    hide manzana_machucada with dissolve
-
-    Ma "¡Y no me ensucies el piso que lo acabo de limpiar!"
-
-    show micaela_iraf at right with move
-
-    Mi "Quedate tranquila que ya me voy."
-
-    hide marta_resentida with dissolve
-    hide micaela_iraf with moveoutright
-
+    marta "¡Y no me ensucies la mesa que lo acabo de limpiar!"
+    mica "Quedate tranquila que ya me voy."
+    play sound sfootsteps
+    show micaela_iram at slot3, sale_der
     stop canal1
     stop canal2
     stop music
     play sound door_slam
-    with vpunch
-
-    jump acto1_escena3
-
-label acto1_escena3:
-
-    play canal1 pasos
-    scene entrada_colegio
-    play music sabbath
-    play canal2 crowd_murmur
-
-    show micaela_idle2 at right with moveinright
-    stop canal1
-
-    show agustin_idlef at left with dissolve
-    pause 1
-    show agustin_idlef at slot3 with move
-    hide agustin_idlef
-    show agustin_amablef at slot3
-
-    Ag "Eu, se te cayó el otro día."
-
-    hide micaela_idle2
-    show micaela_desconfiada at right
-    hide agustin_amablef
-    show agustin_amablef at slot3, temblar
-    play sound item_equip
-    show cuaderno at truecenter with dissolve
-    pause 1
-    hide cuaderno with dissolve
-    hide micaela_desconfiada
-    show micaela_brazosx at right
-
-    Mi "..."
-
-    menu:
-        "Aceptar el cuaderno":
-            $ estado.aceptar_cuaderno()
-            jump acto1_escena3a
-
-        "Pasar de largo":
-            $ estado.pasar_de_largo()
-            jump acto1_escena3b
-
-label acto1_escena3a:
-
-    hide agustin_amablef
-    hide micaela_brazosx
-    show micaela_idle2 at right
-    show agustin_timidof at slot3
-
-    Ag "Tu mochila... esta medio..."
-
-    show mochila_micaela at truecenter with dissolve
-
-    pause 1
-
-    hide mochila_micaela with dissolve
-
-    Ag "Si querés, en el recreo con los chicos te la arreglamos."
-
-    play sound ajustar_mochila volume 3
-
-    hide micaela_idlef
-    show micaela_desconfiada at right
-
-    Mi "Así aguanta. No te preocupes."
-
-    hide agustin_timidof
-    show agustin_amable at slot3
-    Ag "Bueno, cualquier cosa avísame."
-
-    hide agustin_amable with moveoutleft
-
-    jump acto1_escena4
-
-label acto1_escena3b:
-
-    hide agustin_amablef
-    show agustin_sorprendidof at slot3
-    hide micaela_brazosx with moveoutleft
-    hide agustin_sorprendidof
-    show agustin_sorprendido at slot3
-    pause 1
-
-    Ag "Ah... ¡Te lo dejo en tu banco entonces!"
-
-    jump acto1_escena4
-
-label acto1_escena4:
-
-    stop music
-    play music musica_tension
-
-    stop canal2
-
-    play sound tire_screeching
-
-    scene entrada_colegio2
-
     with hpunch
-    pause 2
-    show micaela_sumisaf at slot1 with dissolve
-
-    play sound car_door_openclosed
-    pause 3.5
-    show ema_falsa at right with moveinright
-    Em "¡Mica, gorda! Vení."
-
-    show micaela_sumisaf at left with move
-    Mi "..."
-
-    hide ema_falsa
-    show ema_enojo at right
-    show ema_enojo at center with moveinright
-
-    Em "Te dije que vengas, ¿estás sorda hoy?"
-
-    hide micaela_sumisaf
-    show micaela_humilladaf at left
-    Mi "Perdón..."
-
-    hide ema_enojo
-    show ema_falsa
-    Em "Está bien. Ahora entremos, que pareces perro abandonado acá fuera."
-
-    hide ema_falsa with moveoutleft
-    hide micaela_humilladaf
-    show micaela_humillada at left
-    hide micaela_humillada with moveoutleft
-    scene black with fade
 
     jump acto1_escena5
 
 label acto1_escena5:
 
-    play sound pasos
+    play canal1 pasos
+    scene black with fade_lento
+    scene bg entrada with fade_lento
+    play music sabbath
+    play canal2 crowd_murmur
+    show agustin_idle at right, entra_der, respirar with disolver
+
+    show micaela_idle2m at p_izq, entra_izq, respirar
+    stop canal1
+    pause 1
+    show agustin_idle at slot4 with move
+    hide agustin_idle
+    hide micaela_idle2m
+    show micaela_desconfiadam at p_izq, respirar
+    show agustin_amable at slot4, respirar
+    agus "Eu, se te cayó el otro día."
+    play sound equip_item
+    show agustin_amable at slot4, asentir, respirar
+    pause 0.5
+    hide agustin_amable
+    show agustin_acuaderno at slot4, respirar
+    hide micaela_desconfiadam
+    show micaela_brazosxm at p_izq, respirar
+    mica "..."
+
+    menu:
+        "Aceptar el cuaderno":
+            jump escena5a
+        "Pasar de largo":
+            jump escena5b
+
+label escena5a:
+    $ acepto_cuaderno = True
+    hide micaela_brazosxm
+    show micaela_idle2m at p_izq, respirar, asentir
+    hide agustin_acuaderno
+    show agustin_timido at slot4, respirar
+    agus "Tu mochila... está medio..."
+
+    # ---- 6A: INSERTO mochila ----
+    scene ins_mochila with fade_corto
+    $ renpy.pause(1.0, hard=True)
+    scene bg entrada
+    show micaela_idle2m at p_izq, respirar
+    show agustin_timido at slot4, respirar
+    with fade_corto
+
+    agus "Si querés, en el recreo con los chicos te la arreglamos."
+    hide micaela_idle2m
+    show micaela_desconfiadam at p_izq, respirar, negar
+    mica "Así aguanta. Gracias igual."
+    hide agustin_timido
+    show agustin_amable at slot4, respirar
+    agus "Bueno, cualquier cosa avísame."
+    hide agustin_amable
+    show agustin_amablem at slot4, respirar
+    show agustin_amablem at slot4, sale_der
+    scene black with fade_lento
+    jump escena6
+
+label escena5b:
+    $ acepto_cuaderno = False
+    hide micaela_brazosxm
+    show micaela_desconfiada at p_izq, respirar
+    show micaela_desconfiada at p_izq, sale_izq
+    hide agustin_acuaderno
+    show agustin_scuaderno at slot4, respirar
+    play sound equip_item
+    show agustin_scuaderno at slot4, asentir
+    pause 0.5
+    hide agustin_scuaderno
+    show agustin_sorprendido at slot4, respirar
+    show agustin_sorprendido at center, with move
+    show agustin_sorprendido at center, respirar, salto
+    agus "Ah... ¡Te lo dejo en tu banco entonces!"
+    scene black with fade_lento
+    jump escena6
+
+label escena6:
     stop music
+    stop canal2
+    window hide
+    play music musica_tension
+    play sound tire_screeching
+    pause 2.5
+    scene bg entrada2 with fade_lento
+    show micaela_sumisam at p_izq, respirar, encogida with disolver
+    play sound car_door_openclosed
+    pause 2.3
+    window show
+    show ema_falsa at p_der, entra_der, respirar with disolver
+    ema "¡Mica, gorda! Vení."
+
+    show micaela_sumisam at slot1, respirar
+    with move
+    mica "..."
+
+    hide ema_falsa
+    show ema_enojada at p_der
+    pause 0.25
+    show ema_enojada at p_cen with move
+    pause 0.5
+    show ema_enojada at acercar, respirar
+    ema "Te dije que vengas, ¿estás sorda hoy?"
+    hide micaela_sumisam
+    show micaela_humilladam at slot1, respirar, encogida
+    mica "Perdón..."
+    show ema_falsa at p_cen, respirar
+    ema "Está bien, entremos, que parecés perro abandonado acá afuera."
+
+    # ---- ESCENA 7: Pasillo ----
+    stop music
+    play sound pasos
     play music youandmeandher
-    scene pasillo with fade
+    scene black with fade_lento
     play canal1 crowd_murmur
+    scene bg pasillo with fade_lento
 
-    show micaela_humillada at right with dissolve
-    show ema_burlona at left with dissolve
-    show companera_burlona at center with dissolve
+    show ema_burlona at left, respirar
+    show micaela_humillada at right, respirar, encogida
+    show companera_burlona at center, entra_izq, respirar
+    with disolver
 
-    C1 "Che, Ema. ¿La trajiste de obra de caridad?"
-
+    comp1 "Che, Ema. ¿La trajiste de obra de caridad?"
     hide ema_burlona
-    show ema_burlona at left, temblar_vertical
+    show ema_idle at left, asentir
 
     play sound giggle volume 7
     pause 1
 
-    hide ema_burlona
-    show ema_patern at left
-    Em "No sean malas, chicas. Micaela hace lo que puede con lo que tiene."
-
-    hide ema_patern
-    show ema_idle at left
-    Em "Y siempre estaré ahí para darle una mano."
-
     hide ema_idle
-    show ema_falsa at left
-
-    Em "Para eso son las amigas, ¿no?"
-    Mi "Sí..."
-
+    show ema_patern at left, respirar
+    show micaela_humillada at right, respirar
+    ema "No sean malas, chicas. Micaela hace lo que puede con lo que tiene."
+    hide ema_patern
+    show ema_idle at left, respirar
+    ema "Y siempre estaré ahí para darle una mano."
+    hide ema_idle
+    show ema_falsa at left, respirar
+    ema "Para eso son las amigas, ¿no?"
+    show micaela_humillada at right, asentir
+    mica "Sí..."
     hide ema_falsa
-    show ema_burlona at left
+    show micaela_humillada at right, respirar, temblar_suave
+    show ema_burlona at left, respirar
+    show companera_burlona at center, respirar
+    ema "Bueno, yo me voy a clases, vos después vení, no te hagas la boluda y te escapes."
+    pause 0.5
+    show ema_burlona at left, sale_izq
+    show companera_burlona at center, sale_izq
+    show micaela_humillada at slot4, respirar
+    with move
+    mica "..."
 
-    Em "Bueno, yo me voy a clases, vos después vení, no te hagas la boluda y te escapes."
+    # ---- 8: INSERTO celular ----
+    hide micaela_humillada with disolver
+    show publicacion_foto
+    window hide
+    with disolver
+    $ renpy.pause(3.0, hard=True)
+    hide publicacion_foto
+    show micaela_ira at slot4, temblar, respirar
+    with disolver
+    window show
+    mica "La puta que me parió..."
+    show micaela_ira at slot4, sale_izq
 
-    hide ema_burlona
-    show ema_fria at left
+    jump acto2
 
-    Mi "..."
-    hide ema_fria with moveoutleft
-    hide companera_burlona with moveoutleft
-
-    "Sacás el celular del bolsillo y desbloqueás la pantalla."
-
-    play sound phone_notification
-    $ post = PublicacionFoto("La perrita faldera de Ema")
-    show publicacion_foto at truecenter with dissolve
-    "[post.texto()]"
-    hide insert with dissolve
-
-    play sound schoolbell
-
-    stop canal1
-    scene black with fade
-    jump acto2_escena1
-
-label acto2_escena1:
-
+# =====================================================================
+#  ACTO II
+# =====================================================================
+label acto2:
     stop music
     play music whatwentwe volume 2.5
-    play canal1 crowd_whisper
+    scene black with fade_lento
+    play canal1 crowd_whisper volume 3
     play canal2 chalkboard volume 1.5
-    scene aula with fade
 
-    show micaela_humillada at left with dissolve
-    show ema_tensa at right with dissolve
+    # ---- ESCENA 1: Aula ----
+    scene bg aula2 with fade_lento
+    pause 0.5
+    play sound sfootsteps
+    # ---- 2: INSERTO Ema con sus amigas ----
+    scene ins_ema_amigas with fade_corto
+    pause 1
 
-    "Caminás hacia el banco libre junto a Ema. Ella apoya su bolso sobre la silla vacía para que no te sientes."
+    scene bg aula2 with fade_lento
+    show companera_burlona at slot4, respirar
+    show ema_fria at right, respirar
+    with disolver
 
-    Em "Hoy mejor sentate atrás, Mica. No da que nos vean tan pegadas después de esa foto."
-    Em "...Es por tu bien."
+    show micaela_desconcertadam at slot1, entra_fade, respirar
+    show ema_fria at right, acercar
+    hide micaela_desconcertadam
+    show micaela_humilladam at slot1, respirar
+    ema "Hoy mejor sentate atrás, Mica. No da que nos vean tan pegadas después de esa foto."
+    hide ema_fria
+    show ema_falsa at right, respirar
+    ema "...Es por tu bien."
+    hide micaela_humilladam
+    show micaela_sumisa at slot1, respirar
+    mica "Sí... nos vemos después."
+    play sound sfootsteps
+    show micaela_sumisa at slot1, sale_izq
+    hide ema_falsa with disolver
+    hide companera_burlona with disolver
+    scene bg aula2a with fade_lento
+    play sound sfootsteps
+    scene bg aula with fade_lento
+    show micaela_desconfiadasm at p_izq, respirar
 
-    Mi "Sí... nos vemos después."
+    if not acepto_cuaderno:
+        # ---- 3: INSERTO cuaderno (variación: pasó de largo) ----
+        scene ins_cuaderno with fade_corto
+        $ renpy.pause(2.0, hard=True)
+        scene bg aula
+        show agustin_idle at p_der, respirar
+        show micaela_sorprendida at slot2, respirar, salto
+        with fade_corto
+        mica "..."
 
-    hide ema_tensa with dissolve
+    show agustin_timido at p_der, respirar
+    agus "¿Querés... venir al salón de arte conmigo?"
+    mica "Bueno... es mejor que estar acá."
+    scene black with fade_lento
 
-    # La energia de Micaela (clase EstadoMicaela) cambia como camina (no es la gran cosa pero bueno)
-    if estado.energia() < 10:
-        "Frenás, apretás la correa de tu mochila y llegás a la última fila arrastrando los pies."
-    else:
-        "Frenás, apretás la correa de tu mochila y llegás a la última fila con la cabeza gacha."
-
-    show agustin_idle at right with dissolve
-
-    "Dejás tu mochila sobre el pupitre vacío junto a Agustín y te sentás en silencio."
-
-    play sound schoolbell
-    show companera_burlona at center with dissolve
-
-    "Ema sale al corredor. Las tres compañeras apuntan sus celulares hacia vos desde la puerta."
-
-    hide agustin_idle
-    show agustin_serio at right
-
-    "Agustín abre la puerta lateral que conecta con el Salón de Arte."
-
-    Ag "Salí por acá."
-
-    "Colgás la mochila en tu hombro y cruzás rápido hacia el salón contiguo."
-
-    hide companera_burlona with dissolve
-    hide agustin_serio with dissolve
-    hide micaela_humillada with dissolve
-
+    # ---- ESCENA 4: Salón de arte ----
     stop canal1
     stop canal2
-
-    jump acto2_escena2
-
-label acto2_escena2:
-
-    play music sabbath
-
-    scene salon_arte with fade
-
-    play sound pestillo
-
-    show micaela_idle22 at left with dissolve
-    show agustin_amable at right with dissolve
-
-    "Agustín cierra la puerta con pestillo. Apoyás tu mochila sobre una silla y mirás la costura deshilachada de la correa."
-    "Agustín saca de su mochila un estuche con un carretel de hilo negro y una aguja."
-
-    # La confianza de Micaela (clase EstadoMicaela) decide quién cose, Micaela o Agustin
-    if estado.confianza() > 0:
-        "Agustín enhebra la aguja con rapidez y da cuatro puntadas firmes mientras vos sostenés la tela tensa."
-
-        Ag "Listo. Con ese nudo tirás hasta fin de año."
-
-        "Tirás de la correa para probar la costura y esbozás una sonrisa breve."
-    else:
-        "Agustín apoya el hilo y la aguja sobre la mesa, junto a tu mochila, y da un paso atrás en silencio."
-        "Tomás la aguja enhebrada y cosés vos misma la costura floja con cuatro puntadas rápidas."
-
-        Ag "Hacé doble nudo al final. Así no se suelta."
-
-    jump acto2_escena3
-
-label acto2_escena3:
-
-    show sol_idle at center with moveinright
-    show mateo_idle at slot4 with moveinright
-
-    play sound door_close
-    "Dos alumnos entran al salón por la puerta principal con carpetas de dibujo bajo el brazo y se acercan a la mesa."
-
-    hide mateo_idle
-    hide sol_idle
-    show sol_curiosa at center
-    show mateo_incomodo at slot4
-    Un "Eu, Agus. ¿Trajiste visita?"
-    Un "Pará... ¿vos no sos la piba de la foto que pasaron recién?"
-
-    hide sol_curiosa
-    show sol_enojada at center
-
-    Un "Cerrá el pico, Mateo."
-
-    "La chica de da un pequeño golpe al hombro con su cuaderno al chico."
-
-    hide sol_enojada
-    show sol_amable at center
-    hide mateo_incomodo
-    show mateo_idle at slot4
-
-    Un "No le des cabida, siempre tira cualquiera."
-    Mat "Perdón, che. No fue con intención de ofender."
-    Un "Soy Sol, y él es Mateo."
-    So "¿Te das maña dibujando? Necesito que me tires un consejo con la perspectiva antes de entregar."
-
-    hide micaela_idle22
-    show micaela_seguraf at left
-    "Asentís, descruzás los brazos y ocupás la silla entre Agustín y Sol."
-
-    play sound door_close
-    with vpunch
-
-    hide micaela_seguraf
-    hide sol_amable
-    hide agustin_amable
-    hide mateo_idle
-
     stop music
+    play music sabbath
+    play sound sfootsteps
+    scene bg arte with fade_lento
+    show micaela_idle2m at p_izq, entra_izq, respirar
+    show agustin_tranquilo at p_der, entra_der, respirar
+    with disolver
 
-    show ema_tensa at center with dissolve
+    if acepto_cuaderno:
+        hide agustin_tranquilo
+        show agustin_amable at p_der, respirar
+        agus "Listo. Con ese nudo tirás hasta fin de año."
+        show micaela_felizm at p_izq, respirar, asentir
+        mica "Gracias..."
+    else:
+        show agustin_tranquilo at p_der, respirar
+        agus "Hacé doble nudo al final. Así no se suelta."
+        show micaela_desconfiadam at p_izq, respirar
+        mica "Ya sé."
+        show agustin_sorprendido at p_der, respirar, salto
+        agus "Ah, sí, mala mía."
 
-    "Ema entra por la puerta principal. Borra su sonrisa al verte compartir la mesa con ellos."
+    # ---- ESCENA 5: Llegan Sol y Mateo ----
+    show mateo_feliz at p_cen, entra_der, respirar
+    show sol_amable at p_der2, entra_der, respirar
+    with disolver
+    mateo "No sabés cómo hoy la de geo me rompió las pelotas."
+    mateo "..."
 
-    jump acto2_escena4
+    show mateo_incomodo at p_cen, respirar
+    show micaela_desconfiada at p_izq, respirar, encogida
+    mateo "Eu, Agus. ¿Trajiste visita? Pará... ¿vos no sos la piba de la foto que pasaron recién?"
 
-label acto2_escena4:
+    show mateo_incomodo at p_cen, temblar
+    with hpunch
+    show sol_enojada at p_der2, respirar, acercar
+    sol "Callate, tarado."
+    show sol_amable at p_der2, respirar
+    sol "No le des cabida, siempre tira cualquiera."
+    sol "¿Te das maña dibujando? Necesito que alguien me tire un centro con la perspectiva, porque entre los tres no pegamos una."
+    show micaela_desconfiada at p_izq, respirar, normalizar
+    mica "Sé un poco..."
+    show micaela_idle at p_izq, respirar, asentir
 
-    play music decision_final
+    # ---- 5: INSERTO Ema en la puerta ----
+    # play sound "audio/portazo.ogg"
+    with vpunch
+    scene ins_ema_puerta with fade_corto
+    scene bg arte
+    show micaela_idle at p_izq, respirar
+    show agus serio at p_cen, respirar
+    show sol amable at p_der, respirar
+    show mateo idle at p_der2, respirar
+    show ema sonrisa_falsa at p_izq2, entra_izq, respirar
+    with fade_corto
 
-    hide ema_tensa
-    show ema_falsa at center
-    hide micaela_segura
-    show micaela_cansada2f at left
+    ema "Mica, querida, te busqué por todo el pasillo. Vení, YA."
+    show ema fria at p_izq2, respirar, acercar
+    ema "¿Y estos quiénes son?"
+    show agus serio at p_cen, respirar, acercar
+    agus "Estaba por mirar un dibujo con nosotros, Ema. Si se quiere ir, te avisa sola."
 
-    "Ema recompone su sonrisa, camina detrás de tu silla y apoya ambas manos sobre tus hombros, presionando justo sobre la costura nueva."
-
-    Em "Mica, querida, te busqué por todo el pasillo. Vení conmigo, no te expongas acá con gente que ni conocés."
-
-    hide agustin_amable
-    show agustin_serio at right
-
-    Ag "Estaba por mirar un dibujo con nosotros, Ema. Si se quiere ir, te avisa sola."
-
-    "Bajás la mirada hacia el tablero de madera y apretás las manos sobre tus rodillas."
-    "Mirás los dedos de Ema sobre tu hombro. Después mirás a Agustín, a Sol y a Mateo, que esperan en silencio frente a la mesa."
+    show mica humillada at p_izq, respirar, encogida
 
     menu:
-        "Quedarte en la mesa con Agustín, Sol y Mateo":
-            jump acto3_escena1a
-
+        "Quedarse en la mesa con Agustín, Sol y Mateo":
+            $ se_quedo_con_grupo = True
+            jump acto3_1a
         "Tomar la mochila y salir del salón con Ema":
-            jump acto3_escena1b
+            $ se_quedo_con_grupo = False
+            jump acto3_1b
 
-label acto3_escena1a:
-    
-    hide micaela_cansada2
-    show micaela_seguraf at left
-    hide ema_falsa
-    show ema_tensa at center
-    show sol_ironica at slot2
-    show mateo_desafiante at slot4
-    "Girás el torso hacia adelante y zafás tu hombro de los dedos de Ema."
-    "Ema retrocede medio paso, borra su sonrisa por un segundo y clava los ojos en Agustín."
 
-    Em "Después no me pidas que te cubra cuando te vuelvan a subir algo, Mica."
+# =====================================================================
+#  ACTO III - RUTA A (quedarse)
+# =====================================================================
+label acto3_1a:
+    scene bg arte
+    show agus serio at p_cen, respirar
+    show sol amable at p_der, respirar
+    show mateo idle at p_der2, respirar
+    show mica humillada at p_izq, respirar
+    show ema sonrisa_falsa at p_izq2, respirar
+    with fade_corto
 
-    So "¿Cubrirla? Si la única que la estaba apretando recién eras vos."
+    show mica segura at p_izq, respirar, normalizar
+    show ema tensa at p_izq2, temblar
+    ema "Bueno, como quieras."
+    show ema enojada at p_izq2, respirar, acercar
+    ema "Después no me pidas que te cubra cuando te vuelvan a subir algo, Mica."
 
-    "Mateo toma su celular de la mesa y apunta la cámara hacia Ema."
+    show sol ironica at p_der, respirar
+    sol "¿Cubrirla? Si la única que la estaba apretando recién eras vos."
 
-    Mat "Che, ¿querés que te filme cómo la amenazás o te tomás el palo sola?"
+    show mateo desafiante at p_der2, respirar, acercar
+    mateo "Che, ¿querés que te filme cómo la amenazás o te tomás el palo sola?"
+    show agus serio at p_cen, respirar, acercar
+    agus "Ya escuchaste, Ema. Dejala tranquila."
 
-    Ag "Ya escuchaste, Ema. Dejala tranquila."
+    show ema enojada at p_izq2, temblar
+    show ema burlona at p_izq2, respirar
+    ema "Como quieras Mica, quedate sola con tu grupo de raritos, a mí me chupa un huevo."
+    show ema burlona at p_izq2, sale_izq
+    # play sound "audio/portazo.ogg"
+    with vpunch
+    hide ema
+    show mateo picaro at p_der2, respirar
+    mateo "Rubia tarada..."
 
-    "Ema aprieta la correa de su bolso de diseño con los nudillos blancos, gira sobre sus talones y camina rápido hacia la salida."
+    show mica sonrisa at p_izq, respirar
+    mica "Gracias..."
+    show sol amable at p_der, respirar
+    sol "No te preocupes, me caía como el culo la mina igual."
+    sol "Se cree la reina del mundo solo porque tiene plata."
+    show mateo feliz at p_der2, respirar
+    mateo "Mal. Se hace la bonita pero tiene más cosas metidas que Maradona."
+    show agus tranquilo at p_cen, respirar
+    agus "Mejor dejemos de hablar de ella..."
+    agus "Ahora... ¿alguien me ayuda con la perspectiva? No traje regla."
+    mateo "Qué boludo..."
+    show mica feliz at p_izq, respirar, asentir
+    mica "Sí..."
 
-    hide ema_tensa with moveoutright
-    play sound door_slam
+    # ---- Corte: dos semanas después ----
+    scene black with fade_lento
+    show text "{size=40}DOS SEMANAS DESPUÉS...{/size}" at truecenter with dissolve
+    $ renpy.pause(2.2, hard=True)
+    hide text with dissolve
 
-    "Exhalás despacio, tomás un lápiz de la mesa y trazás una línea sobre la lámina de Sol."
+    # ---- ESCENA 2A: Patio ----
+    scene bg patio with fade_lento
 
-    scene black with fade
-    stop music
-    centered "{i}DOS SEMANAS DESPUÉS...{/i}"
+    show mica idle at p_izq2, respirar
+    show agus tranquilo at p_izq, respirar
+    show sol amable at p_cen, respirar
+    show mateo idle at p_der, respirar
+    with disolver
 
-    jump acto3_escena3a
+    sol "Eu Mica, ¿viste lo de biología? No entiendo nada."
+    mateo "Y si te mirás más las uñas que el pizarrón..."
+    show sol enojada at p_cen, respirar, acercar
+    sol "Callate, que no estás mejor que yo eh, señor se llevó Educación física."
+    show mateo picaro at p_der, respirar
+    mateo "Sí, la profe me tiene bronca."
+    show sol ironica at p_cen, respirar
+    sol "Sí sí sí, te creo."
 
-label acto3_escena3a:
+    # ---- 3A: INSERTO celular ----
+    show publicacion_foto
+    with disolver
+    $ renpy.pause(2.6, hard=True)
+    show ema preocupacion_falsa at p_der2, entra_der, respirar
+    ema "Mica, ya vi lo que acaban de subir. Vení conmigo antes de que te sigan destrozando."
 
-    scene patio with fade
-    play music soundtrack67
-    play canal1 crowd_murmur
+    hide publicacion_foto
+    show mica segura at p_izq2, respirar, normalizar
+    mica "No hace falta, Ema. Ya elegí dónde quedarme."
 
-    show micaela_seguraf at left with dissolve
-    show taller_alumnos at center with dissolve
-    show agustin_amable at right with dissolve
+    show ema sonrisa_falsa at p_der2, temblar
+    ema "Bueno, hacé lo que se te cante, no soy tu mamá."
+    show ema fria at p_der2, respirar
+    ema "Pero después no vengas llorando conmigo."
+    show agus serio at p_izq, respirar, acercar
+    agus "Andate Ema, nadie te quiere acá."
+    show ema burlona at p_der2, respirar
+    ema "Sí sí, ya me voy, raritos."
+    show ema burlona at p_der2, sale_der
+    hide ema
 
-    "Compartís una mesa de cemento con Agustín, Sol, Mateo y cuatro alumnos del taller. Todos dibujan bajo la luz de la tarde."
+    show sol amable at p_cen, respirar
+    sol "Te saltaste una coma."
+    show mica feliz at p_izq2, respirar, asentir
+    mica "Sí, gracias."
 
-    "Una notificación suena en tu celular. Desbloqueás la pantalla."
-
-    Pe "Otro post de esos..."
-
-    stop music
-    hide taller_alumnos
-    hide agustin_amable
-    show ema_falsa at far_right_pos with moveinright
-
-    Em "Mica, ya vi lo que acaban de subir. Vení conmigo antes de que te sigan descansando, yo te cubro."
-
-    show taller_alumnos at slot2 with dissolve
-
-    "Los siete compañeros del taller rodean la mesa en silencio."
-    "Presionás el botón de bloquear la cuenta, apagás el teléfono y lo guardás en la mochila."
-
-    play music esperanza1
-
-    Mi "No hace falta, Ema. Ya elegí dónde quedarme."
-
-    hide ema_falsa
-    show ema_tensa at far_right_pos
-
-    "Ema borra su sonrisa al ver los siete rostros alrededor de la mesa. Una de las compañeras tira de su cárdigan hacia atrás."
-
-    hide ema_tensa with moveoutright
-
-    "Sol te extiende un marcador negro. Lo tomás y trazás tu firma en la esquina de tu lámina."
-
-    scene black with Dissolve(2.0)
-    pause 1.0
-
-    centered "{b}FINAL 3 DE 3: CAMBIO DE RED{/b}"
-
+    scene black with fade_lento
+    show text "{size=38}FINAL 3 DE 3: CAMBIO DE RED{/size}" at truecenter with dissolve
+    $ renpy.pause(3.0, hard=True)
+    hide text with dissolve
     jump creditos
 
-label acto3_escena1b:
 
-    play sound pasos
+# =====================================================================
+#  ACTO III - RUTA B (salir con Ema)
+# =====================================================================
+label acto3_1b:
+    scene black with fade_lento
+    scene bg pasillo with fade_lento
 
-    scene pasillo with fade
-    play music youandmeandher
+    show mica humillada at p_izq, respirar, encogida
+    show ema burlona at p_cen, respirar
+    show comp1 burlona at p_der, entra_der, respirar
+    with disolver
 
-    show micaela_humilladaf at left with dissolve
-    show ema_burlona at center with dissolve
-    show companera_burlona at right with dissolve
+    ema "Por suerte la rescaté a tiempo, chicas. Casi se queda pegada con los raros del salón."
+    show comp1 burlona at p_der, respirar, acercar
+    comp1 "Mirá esa costura trucha, Ema. ¿Ahora también te hacés la costurera profesional?"
+    show ema autoritaria at p_cen, respirar, acercar
+    ema "No sean malas. Ella hoy me lleva las cosas para compensar. Alcanzame el bolso hasta el aula, Mica."
 
-    "Salís del salón de arte con Ema. En el pasillo, las seguidoras de Ema esperan junto a los casilleros con los celulares en la mano."
+    show mica humillada at p_izq, respirar, temblar_suave
+    # play sound "audio/click_camara.ogg"
+    with flash
 
-    Em "Por suerte la rescaté a tiempo, chicas. Casi se queda pegada con los raros del salón."
+    show ema autoritaria at p_cen, sale_der
+    show comp1 burlona at p_der, sale_der
+    hide ema
+    hide comp1
 
-    play sound laughs
+    show mica humillada at p_izq, respirar
+    show mica devastada at p_izq, temblar_suave
+    # play sound "audio/timbre.ogg"
 
-    C1 "Mirá esa costura trucha, Ema."
-    C1 "¿Ahora también te hacés la costurera profesional?"
+    scene black with fade_lento
 
-    Em "No sean malas. Ella hoy me lleva las cosas para compensar. Alcanzame el bolso hasta el patio, Mica."
+    # ---- ESCENA 2B: Baño ----
+    scene bg bano with fade_lento
 
-    "Sostenés el bolso pesado con ambas manos y bajás la vista hacia el piso."
+    # ---- 3B: INSERTO ----
+    show mica devastada at p_cen, respirar, temblar_suave with disolver
+    mica "..."
 
-    play sound camera_clic
-    "Una compañera levanta el celular y te saca una foto cargando el bolso de diseño."
-
-    hide ema_burlona with moveoutright
-    hide companera_burlona with moveoutright
-
-    "Ema cruza la esquina del corredor hacia el aula junto a sus seguidoras. Quedás sola."
-    "Tirás el bolso al piso y caminás rápido hacia la puerta de salida. Escapás"
-    
-    scene black with fade
-    
-    stop music
-    play sound running
-    "Apretás los labios, tenés los ojos húmedos. La gente te mira en la calle."
-
-    jump acto3_escena2b
-
-label acto3_escena2b:
-
-    play music final_hospital
-
-    scene bano with fade
-
-    show micaela_devastadaf at center with dissolve
-
-    "Llegás a tu casa y te escondés en el baño."
-    play sound item_equip
-    "Abrís el botiquín, tomás un frasco de pastillas y volcás un puñado en tu boca."
-    play canal1 faucet
-    "Inclinás la cabeza bajo el chorro de la canilla y tragás."
-    stop canal1
-    play sound door_slam
+    # play sound "audio/golpe_puerta.ogg"
     with vpunch
 
-    show marta_resentida at right with moveinright
+    show marta desesperada at p_der, entra_der, temblar
+    show marta desesperada at p_der, acercar
+    marta "¿Qué mierda tomaste, pendeja? ¡Escupí eso ya!"
 
-    "Marta irrumpe en el baño."
-    play sound slap
-    "Avanza dos pasos, te manotea el frasco y desparrama las pastillas sobre las baldosas."
-    "Te sujeta de los hombros y te sacude con fuerza."
+    show mica devastada at p_cen, desplome
 
-    Ma "¿Qué mierda tomaste, pendeja?"
-    Ma "¿¡Me querés arruinar la vida a mí también!? ¡Escupí eso ya!"
+    scene black with fade_lento
 
-    hide micaela_devastadaf with dissolve
+    # ---- 4B: Hospital ----
+    scene bg hospital with fade_lento
+    # play sound "audio/maquinas.ogg" loop
 
-    "Perdés fuerza en las rodillas y resbalás contra la pared hasta el suelo, con la mirada perdida."
-    "Marta recoge el frasco vacío, lee la etiqueta con el ceño fruncido y saca su celular del bolsillo."
+    show enfer normal at p_cen, entra_fade, respirar with disolver
+    enfer "El lavaje agarró a tiempo, señora. Por ahora sigue estable, pero todavía no reacciona."
+    enfer "No hay nada más que podamos hacer hasta que reaccione. Lo lamento."
+    hide enfer with disolver
 
-    scene black with fade
-    jump acto3_escena3b
-
-label acto3_escena3b:
-
-    stop canal1
-
-    scene hospital with fade
-
-    play canal1 heartrate volume 2
-
-    show marta_agotada at right with dissolve
-    show enfermera at center with dissolve
-
-    "Despertás. O eso crees, no podés ver ni hablar pero escuchas a alguien conversando con tu madrastra."
-
-    En "El lavaje agarró a tiempo, señora. Por ahora sigue estable, pero todavía no reacciona."
-
-    "Marta asiente en silencio. La enfermera abandona la habitación."
-
-    hide enfermera with dissolve
-
-    play sound phone_notification
-
-    "Escuchás la notificación de tu celular, un escalofrío recorre por tu cuerpo."
-    "Marta toma el celular, mantiene apretado el botón lateral y lo apaga por completo."
-    "Marta cubre tu mano inmóvil con la suya."
-    "Pódes escuchar sollozar a alguien."
-
-    scene black with Dissolve(2.5)
-    pause 1.0
-
-    centered "{b}FINAL 2 DE 3: SIN SEÑAL{/b}"
-
+    scene black with fade_lento
+    show text "{size=38}FINAL 2 DE 3: SIN SEÑAL{/size}" at truecenter with dissolve
+    $ renpy.pause(3.0, hard=True)
+    hide text with dissolve
     jump creditos
 
-label creditos:
-    stop canal1
-    stop canal2
 
+# =====================================================================
+#  CRÉDITOS
+# =====================================================================
+label creditos:
+    scene black with fade_lento
     play music cierre_bgm
 
-    scene black with fade
-    pause 5.0
+    show text "{size=34}Desarrollado por Kintsuko\n\nDaza David\nSharif Dib\nFrancisco Rey{/size}" at truecenter with dissolve
+    $ renpy.pause(3.5, hard=True)
+    hide text with dissolve
 
-    centered "Desarrollado por Kintsuko\n\nDaza David\nSharif Dib\nFrancisco Rey"
-    centered "Programadores:\n\nDaza David"
-    centered "Guionistas:\n\nDaza David\nFrancisco Rey\nSharif Dib"
-    centered "Arte:\n\nFrancisco Rey"
-    centered "Música, SFX y BGM:\n\nFrancisco Rey\nDaza David"
-    centered "{size=60}{b}LO QUE NUNCA SE DIJO{/b}{/size}"
+    show text "{size=34}Programadores\n\nDaza David\nSharif Dib{/size}" at truecenter with dissolve
+    $ renpy.pause(3.0, hard=True)
+    hide text with dissolve
+
+    show text "{size=34}Guionistas\n\nDaza David\nFrancisco Rey{/size}" at truecenter with dissolve
+    $ renpy.pause(3.0, hard=True)
+    hide text with dissolve
+
+    show text "{size=34}Arte\n\nFrancisco Rey{/size}" at truecenter with dissolve
+    $ renpy.pause(3.0, hard=True)
+    hide text with dissolve
+
+    show text "{size=34}Música, SFX y BGM\n\nFrancisco Rey\nDaza David{/size}" at truecenter with dissolve
+    $ renpy.pause(3.0, hard=True)
+    hide text with dissolve
+
+    show text "{size=60}LO QUE NUNCA SE DIJO{/size}" at truecenter with dissolve
+    $ renpy.pause(3.5, hard=True)
+    stop music fadeout 2.0
 
     scene black with fade
+
+    show text "{size=42}¡GRACIAS POR JUGAR!{/size}" at truecenter with dissolve
+    $ renpy.pause(3.5, hard=True)
 
     return
