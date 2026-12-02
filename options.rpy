@@ -28,9 +28,8 @@
 
 define config.main_menu_music = "audio/menuost.mp3"
 
-# ---------------------------------------------------------------------
-# TRANSFORMS: posiciones
-# ---------------------------------------------------------------------
+# posiciones
+
 transform p_izq:
     xalign 0.20 yalign 1.0
 transform p_cen:
@@ -42,9 +41,8 @@ transform p_izq2:
 transform p_der2:
     xalign 0.92 yalign 1.0
 
-# ---------------------------------------------------------------------
-# TRANSFORMS: entradas y salidas (se combinan con una posición)
-# ---------------------------------------------------------------------
+# Entradas y salidas
+
 transform entra_fade:
     alpha 0.0
     easein 0.5 alpha 1.0
@@ -69,10 +67,9 @@ transform sale_izq:
 transform sale_der:
     easein 0.45 xoffset 800 alpha 0.0
 
-# ---------------------------------------------------------------------
-# TRANSFORMS: vida / emociones (solo tocan offset/zoom, no la posición)
-# ---------------------------------------------------------------------
-# Respiración suave continua
+
+# TRANSFORMS
+
 transform respirar:
     yoffset 0
     block:
@@ -80,7 +77,7 @@ transform respirar:
         easeout_quad 2.0 yoffset 0
         repeat
 
-# Temblor corto (ira, nervios, susto)
+# Temblor corto
 transform temblar:
     xoffset 0
     block:
@@ -89,7 +86,7 @@ transform temblar:
         repeat 7
     linear 0.04 xoffset 0
 
-# Temblor suave y largo (ira contenida, llanto)
+# Temblor suave y larg
 transform temblar_suave:
     xoffset 0
     block:
@@ -106,35 +103,29 @@ transform salto:
     easeout 0.07 yoffset -8
     easein 0.07 yoffset 0
 
-# Encogerse (humillación / vergüenza)
 transform encogida:
     easein 0.4 zoom 0.96
 
-# Volver al tamaño normal
 transform normalizar:
     easein 0.3 zoom 1.0
 
-# Acercarse con énfasis (gritos, amenaza)
 transform acercar:
     easein 0.25 zoom 1.06
     pause 0.3
     easeout 0.3 zoom 1.0
 
-# Asentir
 transform asentir:
     easein 0.15 yoffset 8
     easeout 0.15 yoffset 0
     easein 0.15 yoffset 8
     easeout 0.15 yoffset 0
 
-# Negar con la cabeza
 transform negar:
     easein 0.1 xoffset -12
     easein 0.15 xoffset 12
     easein 0.15 xoffset -12
     easeout 0.1 xoffset 0
 
-# Desplome (Micaela cae al suelo)
 transform desplome:
     easein 0.6 yoffset 160 rotate -8
     pause 0.1
@@ -159,14 +150,27 @@ transform agarrar:
     repeat 1
     linear 0.05 xoffset 0
 
+transform pegar:
+    linear 0.05 xoffset 75
+    linear 0.05 xoffset -75
+    repeat 1
+    linear 0.05 xoffset 0
+
+
 transform slot1:
     xalign 0.1 yalign 1.0
 
 transform slot2:
     xalign 0.3 yalign 1.0
 
+transform slot25:
+    xalign 0.4 yalign 1.0
+
 transform slot3:
     xalign 0.5 yalign 1.0
+
+transform slot35:
+    xalign 0.6 yalign 1.0
 
 transform slot4:
     xalign 0.7 yalign 1.0
