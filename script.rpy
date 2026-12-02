@@ -299,13 +299,13 @@ label escena6:
     play sound tire_screeching
     pause 2.5
     scene bg entrada2 with fade_lento
-    show micaela_sumisam at p_izq, respirar, encogida with disolver
     play sound car_door_openclosed
     pause 2.3
     window show
     show ema_falsa at p_der, entra_der, respirar with disolver
     ema "¡Mica, gorda! Vení."
-
+    show micaela_sumisam at p_izq, respirar, encogida with disolver
+    pause 1
     show micaela_sumisam at slot1, respirar
     with move
     mica "..."
@@ -319,15 +319,17 @@ label escena6:
     play sound clearingt2
     ema "Te dije que vengas, ¿estás sorda hoy?"
     hide micaela_sumisam
-    show micaela_humilladam at slot1, respirar, encogida
+    show micaela_humilladaocm at slot1, respirar, temblar
     mica "Perdón..."
     hide ema_enojada
+    hide micaela_humilladaocm
+    show micaela_sumisam at slot1, respirar
     play sound giggles
     show ema_feliz at p_cen, respirar, asentir
     ema "Está bien, entremos, que parecés perro abandonado acá afuera."
     window hide
     hide ema_feliz with moveoutleft
-    hide micaela_humilladam
+    hide micaela_sumisam
     show micaela_humillada at slot1, respirar
     pause 0.3
     hide micaela_humillada with moveoutleft
@@ -365,7 +367,10 @@ label escena6:
     ema "Para eso son las amigas, ¿no?"
     play sound laughs
     show companera_burlona at center, respirar, asentir
+    hide micaela_humillada
+    show micaela_humilladaoc at right, respirar
     mica "..."
+    hide micaela_humilladaoc
     show micaela_humillada at right, asentir
     mica "Sí..."
     hide ema_falsam
@@ -390,10 +395,10 @@ label escena6:
 
     # ---- 8: INSERTO celular ----
     hide micaela_desconcertada with disolver
-    show publicacion_foto
+    show comentarios
     with disolver
     $ renpy.pause(3.0, hard=True)
-    hide publicacion_foto
+    hide comentarios
     show micaela_iraoc at slot4, temblar, respirar
     hide micaela_iraoc
     show micaela_llantocm at slot4, respirar
