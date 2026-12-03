@@ -50,6 +50,8 @@ image bg patio2     = bg("images/patio2.jpeg")
 image bg bano      = bg("images/bano.jpeg")
 image bg hospital  = bg("images/hospital.jpeg")
 image bg hospital2 = bg("images/hospital2.jpeg")
+image bg coser     = bg("images/ins_coser.jpeg")
+image bg coser2    = bg("images/ins_coser2.jpeg")
 
 # VARIABLE DE ELECCIÓN
 
@@ -81,22 +83,28 @@ label acto1_escena1:
 
     # ---- ESCENA 1: Cuarto de Micaela ----
     scene bg cuarto with fade_lento
-    play music whatwentwe volume 4
+    play music whatwentwe volume 3
     play canal1 alarm_clock loop
     play canal2 phone_vibration loop
-
+    play sound sigh volume 7
     show micaela_cansadam at slot2, entra_fade, respirar
+    pause 2.5
+    play sound phone_notification
     mica "..."
-    play sound sfootsteps
+    play sound sfootsteps volume 2
+    pause 0.5
     show micaela_cansadam at p_cen, respirar with move
-    play sound equip_item volume 2
+    play sound equip_item volume 3
 
     # ---- 2: INSERTO celular ----
     hide micaela_cansadam with disolver
     window hide
-    show publicacion_micaela at center
+    show phonescreen at center
     with disolver
-    $ renpy.pause(2.5, hard=True)
+    $ renpy.pause(1.5, hard=True)
+    hide phonescreen
+    show publicacion_micaela at center
+    $ renpy.pause(1.5, hard=True)
     hide publicacion_micaela
     show insultos_pantalla at center
     $ renpy.pause(2.5, hard=True)
@@ -106,6 +114,7 @@ label acto1_escena1:
     pause 0.5
     hide micaela_cansadam
     show micaela_tprofundam at p_cen, respirar, temblar_suave
+    play sound littlecry volume 15
     mica "Otra vez no."
 
     menu:
@@ -121,19 +130,21 @@ label final1:
     show micaela_tprofunda at p_cen, respirar, temblar_suave
     stop music fadeout 2
 
-    play canal2 notification_sound
+    play canal2 phone_notification
 
     mica "..."
     play sound sfootsteps
     show micaela_tprofunda at slot2 with move
     play sound sheet_rustle volume 10
-
+    play canal2 phone_notification volume 2
     # ---- 2B: INSERTO posición fetal ----
     scene mica_pfet with fade_corto
     window hide
+    pause 2.5
+    play canal2 phone_notification volume 3
     $ renpy.pause(1.5, hard=True)
     scene black with fade_lento
-    play canal1 sobbing
+    play canal1 sobbing volume 3
     $ renpy.pause (5, hard=True)
     centered "{b}FINAL 1 DE 3: FUERA DE LÍNEA{/b}"
 
@@ -175,12 +186,12 @@ label escena3:
     show marta_iram at slot1, acercar, respirar
     hide micaela_cansada2m
     show micaela_humilladam at slot3, respirar
-    play sound grunting volume 3
+    play sound grunting volume 4
     marta "Y dale con el celular."
     marta "¿No podés dejar esa porquería por al menos un día? ¡Hacé algo útil por una vez en tu vida y salí a buscar laburo!"
     hide micaela_humilladam
     show micaela_iram at slot3, respirar, temblar_suave
-    play sound equip_item
+    play sound groan
     show micaela_iram at slot3, respirar, agarrar
 
     # ---- 4: INSERTO manzana ----
@@ -193,8 +204,10 @@ label escena3:
     window show
     show marta_iram at slot1, respirar, acercar
     show micaela_iram at slot4, respirar
+    play sound grunting volume 4
     marta "¡Y no me ensucies la mesa que lo acabo de limpiar!"
     hide micaela_iram
+    play sound groan
     show micaela_iramoc at slot4, respirar
     mica "Quedate tranquila que ya me voy."
     play sound sfootsteps
@@ -232,6 +245,7 @@ label acto1_escena5:
     pause 0.5
     hide agustin_amable
     show agustin_acuaderno at slot4, respirar
+    play sound huh
     hide micaela_desconfiadam
     show micaela_brazosxm at p_izq, respirar
     mica "..."
@@ -268,6 +282,7 @@ label escena5a:
     agus "Cualquier cosa avísame."
     hide agustin_amable
     show agustin_amablem at slot4, respirar
+    play sound sfootsteps
     show agustin_amablem at slot4, sale_der
     window hide
     scene black with fade_lento
@@ -385,6 +400,7 @@ label escena6:
     show companera_burlona at center, sale_izq
     show micaela_humillada at slot4, respirar
     with move
+    play sound littlecry volume 15
     mica "..."
     window hide
     play sound phone_notification
@@ -459,7 +475,6 @@ label acto2:
         scene ins_cuaderno with fade_corto
         $ renpy.pause(2.0, hard=True)
         scene bg aula
-        show agustin_idle at p_der, respirar
         show micaela_sorprendida at p_izq, respirar, salto
         with fade_corto
         mica "..."
@@ -482,7 +497,7 @@ label acto2:
     agus "¡Nada! Decía porque faltaste ayer y tal vez necesitabas ponerte al día con arte."
     hide micaela_desconfiadam
     show micaela_brazosxm at p_izq, respirar
-    mica "..."
+    mica "...Dale. Es mejor que estar con las pesadas amigas de Ema."
     window hide
     scene black with fade_lento
 
@@ -499,24 +514,37 @@ label acto2:
     with disolver
 
     if acepto_cuaderno:
-        hide agustin_tranquilo
-        show agustin_amable at p_der, respirar
+        agus "Ven. La correa de tu mochila está por romperse, dejáme arreglarla."
+        mica "...Bueno."
+        scene bg coser2 with fade_corto
+        pause 0.5
         agus "Listo. Con ese nudo tirás hasta fin de año."
-        hide micaela_idle2m
+        pause 0.5
+        scene bg arte with fade_lento
+        show agustin_amable at p_der, respirar with disolver
+        show micaela_felizm at p_izq, respirar with disolver
         show micaela_felizm at p_izq, respirar, asentir
         mica "Gracias..."
+        show agustin_amable at p_der, respirar, asentir
+        agus "Te dije que te ayudaría."
     else:
-        show agustin_tranquilo at p_der, respirar
+        scene bg coser with fade_corto
+        pause 0.5
         agus "Hacé doble nudo al final. Así no se suelta."
-        hide micaela_idle2m
-        show micaela_desconfiadam at p_izq, respirar
         mica "Ya sé."
-        hide agustin_tranquilo
-        show agustin_sorprendido at slot5, respirar, salto
         agus "Ah, sí, mala mía."
+        pause 0.5
+        scene bg arte with fade_lento
+        show agustin_amable at p_der, respirar with disolver
+        show micaela_sonrisapm at p_izq, respirar with disolver
+        show agustin_amable at p_der, asentir, respirar
+        agus "Se te da bien, eh."
+        hide micaela_sonrisapm
+        show micaela_timidam at p_izq, respirar, asentir
+        mica "Gracias..."
 
     # ---- ESCENA 5: Llegan Sol y Mateo ----
-    hide micaela_desconfiadam
+    hide micaela_timidam
     hide micaela_felizm
     play sound door_close
     play canal1 sfootsteps
@@ -659,7 +687,8 @@ label acto3_1a:
     show ema_enojadam at slot2, temblar
     hide ema_enojadam
     show ema_burlona at slot2, respirar
-    ema "Como quieras Mica, quedate sola con tu grupo de raritos, a mí me chupa un huevo."
+    play sound giggles
+    ema "Cómo quieras, Mica. Quedate sola con tu grupo de raritos, a mí me chupa un huevo."
     hide micaela_desconfiadam
     show micaela_humilladam at left, respirar
     hide ema_burlona
@@ -683,14 +712,16 @@ label acto3_1a:
     hide mateo_picaro
     show mateo_feliz at slot25, respirar
     sol "No te preocupes, me caía como el culo la mina igual."
-    sol "Se cree la reina del mundo solo porque más que los demás."
-    mateo "Mal. Se piensa que el colegio es su propio reino."
+    sol "Se cree la reina del mundo solo porque tiene más que los demás."
+    mateo "Mal. Se piensa que el colegio es su propio imperio."
     hide agustin_tranquilo
     show agustin_idle at right, respirar
     agus "Mejor dejemos de hablar de ella..."
     hide agustin_idle
     show agustin_timido at right, respirar
     agus "Ahora... ¿alguien me ayuda con la perspectiva? No traje regla."
+    hide mateo_feliz
+    show mateo_feliz2 at slot25, asentir, respirar
     mateo "Qué boludo..."
     hide micaela_seguram
     show micaela_sonrisapm at left, respirar, asentir
@@ -726,7 +757,7 @@ label acto3_1a:
     show sol_sorprendidam at slot25
     hide sol_sorprendidam
     show sol_ironica at slot25, respirar, acercar
-    sol "¡Callate! Qué no estás mejor que yo, eh. Señor se llevó Educación física."
+    sol "¡Callate! Qué no estás mejor que yo, eh. Tipo, ¿¡Cómo te vas a llevar Educación Física!?."
     hide mateo_picaro
     show mateo_sorprendidom at slot4, respirar, negar
     mateo "¡Es porque la profe me tiene bronca!"
@@ -922,6 +953,7 @@ label acto3_1b:
     show micaela_tprofundaoc at slot3, respirar, temblar_suave with disolver
     play canal1 sobbing2
     mica "..."
+    window hide
     hide micaela_tprofundaoc
     show micaela_tprofunda at slot3, respirar
     show micaela_tprofunda at slot3, acercar, pegar
@@ -947,7 +979,6 @@ label acto3_1b:
     hide micaela_vaso
     show micaela_tprofundaoc at slot3, temblar, respirar, pegar
     mica "..."
-    window hide
     hide micaela_tprofundaoc
     show micaela_tprofunda at slot3, respirar
     pause 0.5
@@ -1011,6 +1042,7 @@ label acto3_1b:
     pause 0.5
     hide marta_agotada
     show marta_agotadaoc at slot3, respirar, temblar
+    pause 2.0
     hide marta_agotadaoc
     show marta_tristeza at slot3, respirar
     play sound llantofuerte volume 3
