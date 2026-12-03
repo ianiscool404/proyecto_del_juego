@@ -514,7 +514,7 @@ label acto2:
     with disolver
 
     if acepto_cuaderno:
-        agus "Ven. La correa de tu mochila está por romperse, dejáme arreglarla."
+        agus "Vení. La correa de tu mochila está por romperse, dejáme arreglarla."
         mica "...Bueno."
         scene bg coser2 with fade_corto
         pause 0.5
@@ -530,6 +530,7 @@ label acto2:
     else:
         scene bg coser with fade_corto
         pause 0.5
+        agus "Vení. Te presto mis cosas para que lo puedas arreglar."
         agus "Hacé doble nudo al final. Así no se suelta."
         mica "Ya sé."
         agus "Ah, sí, mala mía."
