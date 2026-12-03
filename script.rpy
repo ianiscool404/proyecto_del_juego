@@ -530,7 +530,7 @@ label acto2:
     else:
         scene bg coser with fade_corto
         pause 0.5
-        agus "Vení. Te presto mis cosas para que lo puedas arreglar."
+        agus "Vení. Te presto mis cosas para que puedas arreglar la correa de tu mochila."
         agus "Hacé doble nudo al final. Así no se suelta."
         mica "Ya sé."
         agus "Ah, sí, mala mía."
